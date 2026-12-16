@@ -1,0 +1,44 @@
+{
+  "name": "dsh-vibe-translator",
+  "version": "0.1.0",
+  "description": "许愿式编程可行性翻译官：把「我想要一个 XX」翻译成可执行、可验收、可降级的规格，并给出失败兜底的下一步。Vibe-to-spec feasibility translator for DeepSeek Harness.",
+  "type": "module",
+  "license": "MIT",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "demo.js",
+    "lib/",
+    "skills/",
+    "cordis.patch.yml",
+    "README.md",
+    "README.en.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "demo": "node index.js --demo",
+    "test": "node --test \"tests/*.test.js\""
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "plugin",
+    "requirements",
+    "spec",
+    "feasibility",
+    "vibe-coding"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
