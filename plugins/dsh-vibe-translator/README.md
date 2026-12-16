@@ -1,5 +1,7 @@
 # dsh-vibe-translator · 许愿式编程可行性翻译官
 
+<img src="./assets/icon.svg" width="96" height="96" align="right" alt="dsh-vibe-translator">
+
 > 把「我想要一个 XX」翻译成**可执行、可验收、可降级**的规格，并给出失败兜底的下一步。
 
 给 DeepSeek Harness（DSH）用的社区插件。零依赖、纯 JS ESM，只碰公开接缝（`tools`、`skills`），不改 DSH 核心。

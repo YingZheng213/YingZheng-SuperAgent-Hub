@@ -1,5 +1,7 @@
 # dsh-vibe-translator · Vibe-to-Spec Feasibility Translator
 
+<img src="./assets/icon.svg" width="96" height="96" align="right" alt="dsh-vibe-translator">
+
 > Turn "I want to build an X" into an **executable, acceptance-testable, downgrade-able** spec — and get a concrete next step when things fail.
 
 A community plugin for DeepSeek Harness (DSH). Zero dependencies, pure JS ESM, touches only public seams (`tools`, `skills`), zero DSH core changes.

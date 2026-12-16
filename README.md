@@ -1,5 +1,7 @@
 # YingZheng SuperAgent Hub
 
+<img src="./plugins/dsh-vibe-translator/assets/icon.svg" width="96" height="96" align="right" alt="YingZheng SuperAgent Hub">
+
 A home for my DeepSeek Harness (DSH) plugins and the SuperAgent tooling around them.
 
 Everything here is a **DSH plugin** — installable with one command, zero runtime dependencies, touching only public seams (`tools`, `skills`). Each plugin lives in its own directory under `plugins/`, keeps its own `package.json` and `cordis.patch.yml`, and can be installed on its own.
@@ -10,7 +12,7 @@ Everything here is a **DSH plugin** — installable with one command, zero runti
 
 | Plugin | What it does |
 | --- | --- |
-| [dsh-vibe-translator](./plugins/dsh-vibe-translator/) | 许愿式编程可行性翻译官 — turns a vague wish into an executable, acceptance-testable, downgradable spec, with a concrete next step when it fails. |
+| <img src="./plugins/dsh-vibe-translator/assets/icon.svg" width="28" height="28" alt=""> [dsh-vibe-translator](./plugins/dsh-vibe-translator/) | 许愿式编程可行性翻译官 — turns a vague wish into an executable, acceptance-testable, downgradable spec, with a concrete next step when it fails. |
 
 > 中文说明见各插件自己的 README（[dsh-vibe-translator 中文 README](./plugins/dsh-vibe-translator/README.md)）。
 

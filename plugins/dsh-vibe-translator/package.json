@@ -14,6 +14,7 @@
     "demo.js",
     "lib/",
     "skills/",
+    "assets/",
     "cordis.patch.yml",
     "README.md",
     "README.en.md",
@@ -32,6 +33,15 @@
     "feasibility",
     "vibe-coding"
   ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/YingZheng213/YingZheng-SuperAgent-Hub.git",
+    "directory": "plugins/dsh-vibe-translator"
+  },
+  "homepage": "https://github.com/YingZheng213/YingZheng-SuperAgent-Hub/tree/main/plugins/dsh-vibe-translator",
+  "bugs": {
+    "url": "https://github.com/YingZheng213/YingZheng-SuperAgent-Hub/issues"
+  },
   "engines": {
     "node": ">=20.0.0"
   },
