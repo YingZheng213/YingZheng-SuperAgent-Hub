@@ -35,12 +35,12 @@ jobs:
         run: npm test
 
       - name: 打包插件 tarball
+        working-directory: plugins/dsh-vibe-translator
         shell: pwsh
         run: |
-          $version = $env:GITHUB_REF_NAME.TrimStart("v")
-          New-Item -ItemType Directory -Force -Path dist | Out-Null
-          npm --prefix plugins/dsh-vibe-translator pack --pack-destination dist
-          Rename-Item "dist/dsh-vibe-translator-$version.tgz" "dsh-vibe-translator-$version.tgz" -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force -Path "$env:GITHUB_WORKSPACE/dist" | Out-Null
+          npm pack --pack-destination "$env:GITHUB_WORKSPACE/dist"
+          Get-ChildItem "$env:GITHUB_WORKSPACE/dist" -Filter *.tgz | ForEach-Object { Write-Host "packed: $($_.Name)" }
 
       - name: 生成 Release 说明
         shell: pwsh
