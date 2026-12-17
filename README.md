@@ -40,6 +40,16 @@ dsh plugin --profile web add D:/path/to/YingZheng-SuperAgent-Hub/plugins/dsh-vib
 ```
 YingZheng-SuperAgent-Hub/
 ├── README.md                      # this file
+├── README.zh.md                   # Chinese version
+├── CHANGELOG.md                   # repo-level change log
+├── CONTRIBUTING.md                # contribution guide
+├── LICENSE                        # repo-level MIT license
+├── .github/
+│   ├── ISSUE_TEMPLATE/            # bug / feature templates
+│   ├── PULL_REQUEST_TEMPLATE.md
+│   └── workflows/
+│       ├── ci.yml                 # tests + demo smoke on push/PR
+│       └── release.yml            # v* tag → plugin tarball Release
 └── plugins/
     └── dsh-vibe-translator/       # one DSH plugin per directory
         ├── index.js               # plugin entry (tool + skill registration)
@@ -47,6 +57,7 @@ YingZheng-SuperAgent-Hub/
         ├── lib/                   # core logic
         ├── skills/<name>/SKILL.md # method body the model reads
         ├── tests/                 # contract tests
+        ├── examples/              # example drafts (feed straight into the tools)
         └── cordis.patch.yml       # DSH bundle patch
 ```
 
@@ -66,4 +77,4 @@ npm test                 # contract tests
 
 ## License
 
-Each plugin carries its own license file. `dsh-vibe-translator` is MIT.
+Each plugin carries its own license file; `dsh-vibe-translator` is MIT. The repository itself is MIT as well — see [LICENSE](./LICENSE).

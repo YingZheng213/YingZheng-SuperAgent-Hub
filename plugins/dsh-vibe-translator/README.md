@@ -125,9 +125,14 @@ dsh plugin --profile web add github:YingZheng213/YingZheng-SuperAgent-Hub#path:p
 
 # 或本地路径安装
 dsh plugin --profile web add D:/path/to/YingZheng-SuperAgent-Hub/plugins/dsh-vibe-translator
+
+# 或从 Release tarball 安装（打 v* 标签后由 CI 自动打包）
+dsh plugin --profile web add https://github.com/YingZheng213/YingZheng-SuperAgent-Hub/releases/latest/download/dsh-vibe-translator-0.1.0.tgz
 ```
 
 > 安装后需重载 profile。插件的 bundle patch（`cordis.patch.yml`）会自动把宿主插件行插进 profile 的插件名册——**不要**再手动往 profile patch 里插同一行（重复 id 会让加载器崩溃）。
+
+> 调用 `dsh` CLI 时记得带上 `DSH_HOME` 环境变量，否则会装到默认的 `~/.dsh` 而不是你实际使用的 profile 目录。
 
 ---
 
@@ -136,7 +141,7 @@ dsh plugin --profile web add D:/path/to/YingZheng-SuperAgent-Hub/plugins/dsh-vib
 ```bash
 cd plugins/dsh-vibe-translator
 node index.js --demo     # 完整演示：拦人 → 定稿 → 验收兜底
-npm test                 # 18 项契约测试
+npm test                 # 22 项契约测试
 ```
 
 演示会依次打印：
@@ -149,19 +154,46 @@ npm test                 # 18 项契约测试
 
 ---
 
+## 示例草稿（`examples/`）
+
+仓库里带 4 份可直接喂给工具的 JSON，既是文档也是回归测试的输入：
+
+| 文件 | 用途 | 预期结果 |
+| --- | --- | --- |
+| `examples/bad-draft.json` | 不合规草稿 | `vibe_analyze` 拦下，命中 `Q_NOT_CHOICE` / `C_NO_CATEGORY` / `D_NO_BOUNDARY` / `D_NO_COVERS` |
+| `examples/good-draft.json` | 合规草稿 | `vibe_analyze` 通过，产出人话版 + 机器版规格 |
+| `examples/diagnose-blocked.json` | 执行结果：must 级失败 | `vibe_diagnose` 报 `blocking`，给出可执行下一步 |
+| `examples/diagnose-exhausted.json` | 执行结果：重试预算耗尽 | `vibe_diagnose` 报 `blocking`，要求降级或缩小范围 |
+
+```bash
+# 用法示例（宿主内就是工具入参，这里直接跑核心库验证）
+node --input-type=module -e '
+  const fs = await import("node:fs");
+  const ex = JSON.parse(fs.readFileSync("examples/good-draft.json", "utf8"));
+  const { analyze } = await import("./lib/core.js");
+  const r = analyze(ex.user_input, ex.draft);
+  console.log(r.ok ? r.result.spec_human : r.violations);'
+```
+
+---
+
 ## 项目结构
 
 ```
 dsh-vibe-translator/
-├── index.js                     # 插件入口（工具注册 + 技能注册）├── demo.js                      # 独立演示
+├── index.js                     # 插件入口（工具注册 + 技能注册）
+├── demo.js                      # 独立演示
 ├── lib/
 │   ├── schema.js                # 契约层：字段集、枚举、校验器
 │   ├── core.js                  # 翻译核心：analyze / diagnose / 渲染
 │   └── tools.js                 # DSH 工具层：vibe_analyze / vibe_diagnose
 ├── skills/vibe-translator/
 │   └── SKILL.md                 # 方法论正文（模型读）
-├── tests/contract.test.js       # 契约测试
+├── tests/contract.test.js       # 契约测试（22 项）
+├── examples/                    # 示例草稿（可直接喂给工具）
+├── assets/icon.svg
 ├── cordis.patch.yml
+├── CHANGELOG.md
 └── package.json
 ```
 

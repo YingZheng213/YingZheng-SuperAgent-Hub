@@ -1,0 +1,116 @@
+{
+  "user_input": "我想做一个能自动帮我整理会议记录并且同步到团队知识库的工具，最好还能顺便提醒大家该看哪几条。",
+  "note": "合规草稿示例：同样的愿望，翻译成可执行、可验收、可降级的规格。vibe_analyze 会返回 ok=true，并输出人话版规格 + 机器版规格。",
+  "draft": {
+    "intent": {
+      "goal": "让没参加会议的同事，5 分钟内查到某场会议的决定和待办归属",
+      "audience": "没参会的团队成员（10–30 人规模）",
+      "form": "web-app"
+    },
+    "questions": [
+      {
+        "id": "q1",
+        "question": "知识库放在哪？",
+        "options": [
+          { "id": "wiki", "label": "已有的内部 Wiki", "hint": "需要现成 API 权限，工期 +2 天" },
+          { "id": "db", "label": "自建一个最小库", "hint": "零依赖，但要自己扛搜索" }
+        ],
+        "recommended": "wiki",
+        "why": "知识库位置决定同步方式和工期，不定下来后面全是返工"
+      },
+      {
+        "id": "q2",
+        "question": "今天要交什么？",
+        "options": [
+          { "id": "minimal", "label": "能跑的命令行版本", "hint": "今天下午就能开工" },
+          { "id": "mvp", "label": "能发给同事试的 Web 版", "hint": "大约一周" }
+        ],
+        "recommended": "minimal",
+        "why": "时间预算直接决定我们从哪一档台阶开始"
+      }
+    ],
+    "feasibility": {
+      "verdict": "feasible_with_tradeoffs",
+      "can": ["转写并结构化会议记录", "按会议检索纪要", "每天定时推送待读条目"],
+      "cannot": [
+        {
+          "item": "完全自动判断「哪几条该提醒」",
+          "reason_category": "技术不可行",
+          "reason": "「该看哪几条」依赖职级和项目上下文，通用规则必然误推",
+          "salvage": "改成按「你参与的会议」推送，再让收件人自己标忽略"
+        },
+        {
+          "item": "处理 50 人以上、跨 3 个时区的实时提醒",
+          "reason_category": "规模超限",
+          "reason": "首版没有值班机制，漏推无人发现",
+          "salvage": "首版只做每日一次批量推送"
+        }
+      ],
+      "needs": ["Wiki 写入 API 的只读+写入权限", "一份 3 场历史会议样本作为验收基线"]
+    },
+    "downgrade": {
+      "minimal": {
+        "level": "minimal",
+        "deliverable": "一个命令行工具：把纪要写成 Markdown 并写进 Wiki 的一个页面目录",
+        "scope_in": ["会议记录整理", "写进 Wiki 目录"],
+        "scope_out": ["每日推送", "Web 界面", "多时区"],
+        "covers": ["会议记录整理", "同步到知识库"],
+        "first_step": "拿 3 场历史会议做手工基线，先跑通「文本 → 结构化纪要 → Markdown 文件」",
+        "effort": "hours",
+        "requires": ["Wiki 写入权限"],
+        "tradeoffs": ["不做推送：靠人自己去看"]
+      },
+      "mvp": {
+        "level": "mvp",
+        "deliverable": "一个 Web 应用：上传转写稿 → 生成纪要 → 写入 Wiki → 每天推送待读",
+        "scope_in": ["会议记录整理", "同步到知识库", "待读提醒"],
+        "scope_out": ["多时区调度", "智能推荐该看哪几条"],
+        "covers": ["会议记录整理", "同步到知识库", "待读提醒"],
+        "first_step": "先把 minimal 的管线包成 HTTP 接口，再加一层最薄的页面",
+        "effort": "days",
+        "requires": ["Wiki 写入权限", "一份 3 场历史会议样本作为验收基线"],
+        "tradeoffs": ["提醒靠固定规则，不够聪明"]
+      },
+      "full": {
+        "level": "full",
+        "deliverable": "完整版：自动转写 + 结构化 + 知识库同步 + 个性化推荐 + 实时提醒",
+        "scope_in": ["自动转写", "会议记录整理", "同步到知识库", "待读提醒", "个性化推荐"],
+        "scope_out": ["跨部门权限模型"],
+        "covers": ["会议记录整理", "同步到知识库", "待读提醒"],
+        "first_step": "先评估转写服务的稳定性和成本，再决定是否自建",
+        "effort": "weeks",
+        "requires": ["Wiki 写入权限", "转写服务配额", "一份 3 场历史会议样本作为验收基线"],
+        "tradeoffs": ["成本明显上升"]
+      }
+    },
+    "spec_machine": {
+      "goal": "让没参加会议的同事，5 分钟内查到某场会议的决定和待办归属",
+      "audience": "没参会的团队成员（10–30 人规模）",
+      "form": "web-app",
+      "features": [
+        {
+          "name": "会议记录整理",
+          "priority": "must",
+          "acceptance": "给定 3 场历史会议的转写稿，输出结构化纪要（决定 / 待办 / 负责人），字段无空缺"
+        },
+        {
+          "name": "同步到知识库",
+          "priority": "must",
+          "acceptance": "纪要写入指定 Wiki 页面目录，按会议标题能检索到"
+        },
+        {
+          "name": "待读提醒",
+          "priority": "should",
+          "acceptance": "每天 9:00 推送 3 条你参与的会议的待读条目"
+        }
+      ],
+      "constraints": ["数据不出内网", "首版不引入新的外部服务"],
+      "boundaries": [
+        { "case": "一条转写稿都没有", "expected": "提示「还没有会议记录」并给上传入口，不报错" },
+        { "case": "转写稿超过 2 小时", "expected": "按分段整理并在纪要里标注分段来源，不截断" }
+      ],
+      "defaults_applied": ["默认接已有内部 Wiki 而不是自建库", "默认首版做每日批量推送而不是实时推送"],
+      "non_goals": ["不做跨部门权限模型", "不做自动判断「哪几条该看」的智能推荐"]
+    }
+  }
+}

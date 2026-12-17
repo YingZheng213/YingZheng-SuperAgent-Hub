@@ -1,0 +1,82 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: 构建插件 tarball 并发布 Release
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: 校验版本号与 tag 一致
+        shell: pwsh
+        run: |
+          $pkg = Get-Content plugins/dsh-vibe-translator/package.json | ConvertFrom-Json
+          $tag = "$env:GITHUB_REF_NAME"
+          if ($tag -ne "v$($pkg.version)") {
+            Write-Error "tag $tag 与插件版本 v$($pkg.version) 不一致，请对齐后再发布"
+            exit 1
+          }
+          Write-Host "版本一致: $tag"
+
+      - name: 契约测试
+        working-directory: plugins/dsh-vibe-translator
+        run: npm test
+
+      - name: 打包插件 tarball
+        shell: pwsh
+        run: |
+          $version = $env:GITHUB_REF_NAME.TrimStart("v")
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          npm --prefix plugins/dsh-vibe-translator pack --pack-destination dist
+          Rename-Item "dist/dsh-vibe-translator-$version.tgz" "dsh-vibe-translator-$version.tgz" -ErrorAction SilentlyContinue
+
+      - name: 生成 Release 说明
+        shell: pwsh
+        run: |
+          $version = $env:GITHUB_REF_NAME.TrimStart("v")
+          $notes = @"
+          ## dsh-vibe-translator ${version}
+
+          许愿式编程可行性翻译官 DSH 插件。
+
+          ### 安装
+
+          - 从仓库子目录安装：
+
+          ```bash
+          dsh plugin --profile web add github:YingZheng213/YingZheng-SuperAgent-Hub#path:plugins/dsh-vibe-translator
+          ```
+
+          - 或从本 Release 的 tarball 安装：
+
+          ```bash
+          dsh plugin --profile web add https://github.com/YingZheng213/YingZheng-SuperAgent-Hub/releases/download/${env:GITHUB_REF_NAME}/dsh-vibe-translator-${version}.tgz
+          ```
+
+          ### 验证
+
+          ```bash
+          node index.js --demo
+          npm test
+          ```
+          "@
+          Set-Content -Path release_notes.md -Value $notes -Encoding UTF8
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: dsh-vibe-translator ${{ github.ref_name }}
+          body_path: release_notes.md
+          files: dist/dsh-vibe-translator-*.tgz

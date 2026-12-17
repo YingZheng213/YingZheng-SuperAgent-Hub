@@ -12,6 +12,13 @@ import { analyze, diagnose, renderSpecHuman } from '../lib/core.js'
 import { validateMachineSpec, validateQuestions, validateFeasibility, validateDowngrade } from '../lib/schema.js'
 import { vibeAnalyzeTool, vibeDiagnoseTool } from '../lib/tools.js'
 
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { dirname, join } from 'node:path'
+
+const here = dirname(fileURLToPath(import.meta.url))
+const readExample = (name) => JSON.parse(readFileSync(join(here, '..', 'examples', name), 'utf8'))
+
 /**
  * 造一份合法的草稿骨架。
  * @param {Record<string, any>} [patch] - 覆盖字段。
@@ -277,4 +284,43 @@ test('渲染：人话版包含功能、边界、默认决定与非目标', () =>
   assert.ok(human.includes('## 翻译官替你做的默认决定'))
   assert.ok(human.includes('## 明确不做'))
   assert.ok(human.includes('库里一条都没有'))
+})
+
+test('示例：bad-draft.json 必须被拦截，且命中四条硬约束', () => {
+  const example = readExample('bad-draft.json')
+  const result = analyze(example.user_input, example.draft)
+  assert.equal(result.ok, false)
+  const codes = result.violations.map((v) => v.slice(0, v.indexOf(']')) + ']')
+  assert.ok(codes.includes('[Q_NOT_CHOICE]'), `缺 Q_NOT_CHOICE：${codes.join(', ')}`)
+  assert.ok(codes.includes('[C_NO_CATEGORY]'), `缺 C_NO_CATEGORY：${codes.join(', ')}`)
+  assert.ok(codes.includes('[D_NO_BOUNDARY]'), `缺 D_NO_BOUNDARY：${codes.join(', ')}`)
+  assert.ok(codes.includes('[D_NO_COVERS]'), `缺 D_NO_COVERS：${codes.join(', ')}`)
+})
+
+test('示例：good-draft.json 必须通过校验，并产出人话版 + 机器版', () => {
+  const example = readExample('good-draft.json')
+  const result = analyze(example.user_input, example.draft)
+  assert.equal(result.ok, true, result.violations.join('; '))
+  assert.ok(result.result.spec_human.length > 0)
+  assert.ok(result.result.spec_machine.features.length > 0)
+})
+
+test('示例：diagnose-blocked.json 报 blocking 并给出可执行下一步', () => {
+  const good = readExample('good-draft.json')
+  const analyzed = analyze(good.user_input, good.draft)
+  assert.equal(analyzed.ok, true)
+  const example = readExample('diagnose-blocked.json')
+  const result = diagnose(example.execution_result, analyzed.result.spec_machine)
+  assert.equal(result.level, 'blocking')
+  assert.ok(result.next_step.length > 0)
+})
+
+test('示例：diagnose-exhausted.json 重试预算耗尽后要求降级', () => {
+  const good = readExample('good-draft.json')
+  const analyzed = analyze(good.user_input, good.draft)
+  assert.equal(analyzed.ok, true)
+  const example = readExample('diagnose-exhausted.json')
+  const result = diagnose(example.execution_result, analyzed.result.spec_machine)
+  assert.equal(result.level, 'blocking')
+  assert.ok(/降级|缩小/.test(result.next_step), `next_step 应要求降级：${result.next_step}`)
 })

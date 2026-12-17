@@ -1,0 +1,13 @@
+{
+  "user_input": "我想做一个能自动帮我整理会议记录并且同步到团队知识库的工具，最好还能顺便提醒大家该看哪几条。",
+  "note": "重试预算耗尽示例：attempts 已达默认预算 3，vibe_diagnose 的 next_step 会自动改成「降级或缩小范围重排期」，而不是继续硬扛。",
+  "execution_result": {
+    "attempts": 3,
+    "features": [
+      { "name": "会议记录整理", "status": "passed", "note": "3 场历史会议转写稿都产出了结构化纪要" },
+      { "name": "同步到知识库", "status": "failed", "note": "Wiki API 返回 403，缺写入权限，重试 3 次无变化" },
+      { "name": "待读提醒", "status": "unknown", "note": "还没做到这一步，没有验收记录" }
+    ],
+    "errors": ["Wiki API 403 Forbidden"]
+  }
+}

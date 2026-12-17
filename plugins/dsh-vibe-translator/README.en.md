@@ -123,9 +123,14 @@ dsh plugin --profile web add github:YingZheng213/YingZheng-SuperAgent-Hub#path:p
 
 # or from a local path
 dsh plugin --profile web add D:/path/to/YingZheng-SuperAgent-Hub/plugins/dsh-vibe-translator
+
+# or from a Release tarball (bundled automatically when a v* tag is pushed)
+dsh plugin --profile web add https://github.com/YingZheng213/YingZheng-SuperAgent-Hub/releases/latest/download/dsh-vibe-translator-0.1.0.tgz
 ```
 
 > Reload the profile afterwards. The bundle patch (`cordis.patch.yml`) inserts the host row into the profile roster automatically — do **not** add the same row to the profile patch by hand (duplicate ids crash the loader).
+
+> When calling the `dsh` CLI, remember to set the `DSH_HOME` environment variable, otherwise plugins install into the default `~/.dsh` instead of the profile directory you actually use.
 
 ---
 
@@ -134,7 +139,7 @@ dsh plugin --profile web add D:/path/to/YingZheng-SuperAgent-Hub/plugins/dsh-vib
 ```bash
 cd plugins/dsh-vibe-translator
 node index.js --demo     # full walkthrough: reject → finalize → acceptance fallback
-npm test                 # 18 contract tests
+npm test                 # 22 contract tests
 ```
 
 The demo prints, in order:
@@ -147,19 +152,46 @@ The demo prints, in order:
 
 ---
 
+## Example drafts (`examples/`)
+
+Four JSON files ship with the plugin — they are documentation *and* regression-test inputs, ready to feed straight into the tools:
+
+| File | Purpose | Expected result |
+| --- | --- | --- |
+| `examples/bad-draft.json` | non-compliant draft | `vibe_analyze` rejects it, hitting `Q_NOT_CHOICE` / `C_NO_CATEGORY` / `D_NO_BOUNDARY` / `D_NO_COVERS` |
+| `examples/good-draft.json` | compliant draft | `vibe_analyze` passes, emits a human-readable + machine-readable spec |
+| `examples/diagnose-blocked.json` | execution: a `must` feature failed | `vibe_diagnose` returns `blocking` with an executable next step |
+| `examples/diagnose-exhausted.json` | execution: retry budget exhausted | `vibe_diagnose` returns `blocking` and demands a downgrade |
+
+```bash
+# These are exactly the tool inputs; run the core library directly to verify
+node --input-type=module -e '
+  const fs = await import("node:fs");
+  const ex = JSON.parse(fs.readFileSync("examples/good-draft.json", "utf8"));
+  const { analyze } = await import("./lib/core.js");
+  const r = analyze(ex.user_input, ex.draft);
+  console.log(r.ok ? r.result.spec_human : r.violations);'
+```
+
+---
+
 ## Layout
 
 ```
 dsh-vibe-translator/
-├── index.js                     # plugin entry (tool registration + skill registration)├── demo.js                      # standalone demo
+├── index.js                     # plugin entry (tool registration + skill registration)
+├── demo.js                      # standalone demo
 ├── lib/
 │   ├── schema.js                # contract layer: field sets, enums, validators
 │   ├── core.js                  # core: analyze / diagnose / rendering
 │   └── tools.js                 # DSH tool layer: vibe_analyze / vibe_diagnose
 ├── skills/vibe-translator/
 │   └── SKILL.md                 # methodology (read by the model)
-├── tests/contract.test.js       # contract tests
+├── tests/contract.test.js       # contract tests (22)
+├── examples/                    # example drafts (feed straight into the tools)
+├── assets/icon.svg
 ├── cordis.patch.yml
+├── CHANGELOG.md
 └── package.json
 ```
 

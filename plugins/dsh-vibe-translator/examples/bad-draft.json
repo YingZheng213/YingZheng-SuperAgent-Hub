@@ -1,0 +1,66 @@
+{
+  "user_input": "我想做一个能自动帮我整理会议记录并且同步到团队知识库的工具，最好还能顺便提醒大家该看哪几条。",
+  "note": "不合规草稿示例：故意踩四条硬约束，用来演示 vibe_analyze 的拦截。校验时会依次报出 Q_NOT_CHOICE / C_NO_CATEGORY / D_NO_BOUNDARY / D_NO_COVERS。",
+  "draft": {
+    "intent": {
+      "goal": "自动整理会议记录并同步到团队知识库",
+      "audience": "团队成员",
+      "form": "web-app"
+    },
+    "questions": [
+      {
+        "id": "q1",
+        "question": "你希望怎么用这个工具？",
+        "options": [{ "id": "a", "label": "你说了算" }]
+      }
+    ],
+    "feasibility": {
+      "verdict": "feasible",
+      "can": ["整理会议记录"],
+      "cannot": [
+        { "item": "自动同步到知识库", "reason": "不太好做" }
+      ],
+      "needs": []
+    },
+    "downgrade": {
+      "minimal": {
+        "level": "minimal",
+        "deliverable": "一个命令行脚本",
+        "scope_in": ["本地跑通整理"],
+        "scope_out": [],
+        "first_step": "写个脚本",
+        "effort": "days"
+      },
+      "mvp": {
+        "level": "mvp",
+        "deliverable": "一个 Web 应用",
+        "scope_in": ["整理并同步"],
+        "scope_out": ["提醒"],
+        "first_step": "搭页面",
+        "effort": "weeks"
+      },
+      "full": {
+        "level": "full",
+        "deliverable": "完整版",
+        "scope_in": ["全部"],
+        "scope_out": [],
+        "first_step": "通读需求",
+        "effort": "weeks"
+      }
+    },
+    "spec_machine": {
+      "goal": "自动整理会议记录并同步到团队知识库",
+      "audience": "团队成员",
+      "form": "web-app",
+      "features": [
+        { "name": "会议记录整理", "priority": "must", "acceptance": "上传录音后 5 分钟内产出结构化纪要" },
+        { "name": "同步到知识库", "priority": "must", "acceptance": "纪要写入知识库并可按会议检索" },
+        { "name": "待读提醒", "priority": "should", "acceptance": "每天 9 点推送 3 条待读" }
+      ],
+      "constraints": ["数据不出内网"],
+      "boundaries": [{ "case": "没有会议录音", "expected": "提示用户上传并退出，不报错" }],
+      "defaults_applied": [],
+      "non_goals": []
+    }
+  }
+}
