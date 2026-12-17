@@ -1,10 +1,10 @@
-# YingZheng SuperAgent Hub
+# dsh-vibe-translator
 
-<img src="./plugins/dsh-vibe-translator/assets/icon.svg" width="96" height="96" align="right" alt="YingZheng SuperAgent Hub">
+<img src="./plugins/dsh-vibe-translator/assets/icon.svg" width="96" height="96" align="right" alt="dsh-vibe-translator">
 
 我的 DeepSeek Harness（DSH）插件与周边 SuperAgent 工具集。
 
-这里的东西都是 **DSH 插件**：一条命令安装、零运行时依赖、只碰公开接口（`tools`、`skills`）。每个插件独立放在 `plugins/` 下自己的目录里，自带 `package.json` 与 `cordis.patch.yml`，可以单独安装。
+这里的东西都是 DSH 插件：一条命令安装、零运行时依赖、只碰公开接口（`tools`、`skills`）。每个插件独立放在 `plugins/` 下自己的目录里，自带 `package.json` 与 `cordis.patch.yml`，可以单独安装。
 
 ---
 
@@ -22,15 +22,15 @@
 
 ```bash
 # 从本仓库安装，指定插件子目录
-dsh plugin --profile web add github:YingZheng213/YingZheng-SuperAgent-Hub#path:plugins/dsh-vibe-translator
+dsh plugin --profile web add github:YingZheng213/dsh-vibe-translator#path:plugins/dsh-vibe-translator
 ```
 
-安装后重载 profile。插件的 bundle patch（`cordis.patch.yml`）会自动把宿主条目插入 profile 清单，**不要**手动再往 profile patch 里加同一条目（重复 id 会导致加载器崩溃）。
+安装后重载 profile。插件的 bundle patch（`cordis.patch.yml`）会自动把宿主条目插入 profile 清单，不要手动再往 profile patch 里加同一条目（重复 id 会导致加载器崩溃）。
 
 更想用本地目录？直接把安装器指向目录：
 
 ```bash
-dsh plugin --profile web add D:/path/to/YingZheng-SuperAgent-Hub/plugins/dsh-vibe-translator
+dsh plugin --profile web add D:/path/to/dsh-vibe-translator/plugins/dsh-vibe-translator
 ```
 
 > 提醒：调用 `dsh` CLI 时记得带上 `DSH_HOME` 环境变量，否则会装到默认的 `~/.dsh` 而不是你实际使用的 profile 目录。
@@ -40,7 +40,7 @@ dsh plugin --profile web add D:/path/to/YingZheng-SuperAgent-Hub/plugins/dsh-vib
 ## 仓库结构
 
 ```
-YingZheng-SuperAgent-Hub/
+dsh-vibe-translator/
 ├── README.md                      # 英文说明
 ├── README.zh.md                   # 本文件
 ├── CHANGELOG.md                   # 仓库级变更记录

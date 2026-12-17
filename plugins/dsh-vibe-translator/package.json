@@ -38,12 +38,12 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/YingZheng213/YingZheng-SuperAgent-Hub.git",
+    "url": "git+https://github.com/YingZheng213/dsh-vibe-translator.git",
     "directory": "plugins/dsh-vibe-translator"
   },
-  "homepage": "https://github.com/YingZheng213/YingZheng-SuperAgent-Hub/tree/main/plugins/dsh-vibe-translator",
+  "homepage": "https://github.com/YingZheng213/dsh-vibe-translator/tree/main/plugins/dsh-vibe-translator",
   "bugs": {
-    "url": "https://github.com/YingZheng213/YingZheng-SuperAgent-Hub/issues"
+    "url": "https://github.com/YingZheng213/dsh-vibe-translator/issues"
   },
   "engines": {
     "node": ">=20.0.0"

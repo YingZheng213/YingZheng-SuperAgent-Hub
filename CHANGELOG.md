@@ -1,6 +1,6 @@
 # Changelog
 
-本文件记录 **仓库与插件** 的变更。插件级变更同时在该插件目录内维护自己的 `CHANGELOG.md`（若存在），仓库级以本文件为准。
+本文件记录 仓库与插件 的变更。插件级变更同时在该插件目录内维护自己的 `CHANGELOG.md`（若存在），仓库级以本文件为准。
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
@@ -10,7 +10,7 @@
 
 ### Added
 
-- **dsh-vibe-translator** 插件首次发布（`plugins/dsh-vibe-translator`）：
+- dsh-vibe-translator 插件首次发布（`plugins/dsh-vibe-translator`）：
   - 两个宿主工具：`vibe_analyze`（校验并定稿「愿望 → 可执行规格」翻译草稿）、`vibe_diagnose`（执行结果对照规格的失败兜底诊断，warning / blocking 两级）。
   - 运行时技能 `vibe-translator`：承载方法论正文（五条硬约束、七步工作流、验收与兜底规则）。
   - 契约层 `lib/schema.js`：`machine_spec` 固定 schema、选择题 / 可行性 / 降级 / 诊断四类校验，输出 `[CODE] 位置：说明` 形式的违规清单。
@@ -23,4 +23,4 @@
 
 ### Notes
 
-- 目标仓库：`YingZheng213/YingZheng-SuperAgent-Hub`，插件通过 `github:YingZheng213/YingZheng-SuperAgent-Hub#path:plugins/dsh-vibe-translator` 子目录形式安装。
+- 目标仓库：`YingZheng213/dsh-vibe-translator`，插件通过 `github:YingZheng213/dsh-vibe-translator#path:plugins/dsh-vibe-translator` 子目录形式安装。

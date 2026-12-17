@@ -7,11 +7,11 @@ labels: ["bug"]
 
 ## 基本信息
 
-- **涉及插件**：dsh-vibe-translator（或其它，请注明）
-- **插件版本**：如 0.1.0
-- **DSH 版本**：如 `dsh --version` 的输出
-- **环境**：Windows / macOS / Linux；Node 版本
-- **安装方式**：`dsh plugin ... add` / 本地目录 / tarball / npm
+- 涉及插件：dsh-vibe-translator（或其它，请注明）
+- 插件版本：如 0.1.0
+- DSH 版本：如 `dsh --version` 的输出
+- 环境：Windows / macOS / Linux；Node 版本
+- 安装方式：`dsh plugin ... add` / 本地目录 / tarball / npm
 
 ## 问题描述
 

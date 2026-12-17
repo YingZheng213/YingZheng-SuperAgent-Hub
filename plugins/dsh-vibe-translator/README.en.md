@@ -2,7 +2,7 @@
 
 <img src="./assets/icon.svg" width="96" height="96" align="right" alt="dsh-vibe-translator">
 
-> Turn "I want to build an X" into an **executable, acceptance-testable, downgrade-able** spec — and get a concrete next step when things fail.
+> Turn "I want to build an X" into an executable, acceptance-testable, downgrade-able spec — and get a concrete next step when things fail.
 
 A community plugin for DeepSeek Harness (DSH). Zero dependencies, pure JS ESM, touches only public seams (`tools`, `skills`), zero DSH core changes.
 
@@ -18,12 +18,12 @@ People say wishes, not specs. Wishes have three traits:
 | No definition of success | "Make search faster" — how fast is fast? |
 | No cost named | "Auto-sync to the wiki" — who grants access? who maintains it? |
 
-This plugin turns DSH from a *wish receiver* into a **translator**: translate first, then write a single line of code.
+This plugin turns DSH from a wish receiver into a translator: translate first, then write a single line of code.
 
-The translator deliberately does two things *not*:
+The translator deliberately does two things not:
 
-- **It does not decide for you.** Clarification is multiple choice only; the user fills in the answer.
-- **It does not promise beyond the spec.** The human-readable spec is *rendered from* the machine spec, so one extra feature cannot sneak in.
+- It does not decide for you. Clarification is multiple choice only; the user fills in the answer.
+- It does not promise beyond the spec. The human-readable spec is rendered from the machine spec, so one extra feature cannot sneak in.
 
 ---
 
@@ -33,11 +33,11 @@ The tools enforce these one by one. Bypassing them only postpones rework until a
 
 | # | Constraint | Why |
 | --- | --- | --- |
-| **C1** | Clarification must be **multiple choice**, ≥2 options per question | Open questions get "whatever you think", then you guess the wrong direction for three days |
-| **C2** | Every "can't do" needs a **reason category + a concrete reason** | "Can't do it" is not a conclusion. "The payment provider doesn't support foreign cards (missing dependency)" is |
-| **C3** | Downgrade must reach an **executable minimum** (minimal tier needs scope_in / scope_out / covers / first_step) | "Just do a simplified version" is not a plan. It needs boundaries or it grows forever |
-| **C4** | Failure fallback must **land on a next step**: one plain sentence + one immediately executable action | "It failed, try again" is not a next step |
-| **C5** | **Never promise deliverables outside the Spec** | The spec is the contract; the human-readable version is rendered from the machine one, so extra promises don't count |
+| C1 | Clarification must be multiple choice, ≥2 options per question | Open questions get "whatever you think", then you guess the wrong direction for three days |
+| C2 | Every "can't do" needs a reason category + a concrete reason | "Can't do it" is not a conclusion. "The payment provider doesn't support foreign cards (missing dependency)" is |
+| C3 | Downgrade must reach an executable minimum (minimal tier needs scope_in / scope_out / covers / first_step) | "Just do a simplified version" is not a plan. It needs boundaries or it grows forever |
+| C4 | Failure fallback must land on a next step: one plain sentence + one immediately executable action | "It failed, try again" is not a next step |
+| C5 | Never promise deliverables outside the Spec | The spec is the contract; the human-readable version is rendered from the machine one, so extra promises don't count |
 
 ---
 
@@ -62,15 +62,15 @@ Validates and finalizes a translation draft. Input: `user_input` (the raw wish) 
 
 Output: `ok` / `violations` (itemized violation list) / `spec_human` / `spec_machine` / `questions` / `feasibility` / `downgrade`.
 
-**Three downgrade tiers** are steps, from "runnable" to "wanted":
+Three downgrade tiers are steps, from "runnable" to "wanted":
 
-- `minimal` — **you can start today**; smallest scope, clearest boundary, most concrete first step;
-- `mvp` — **someone else can try it**; covers the real happy path;
-- `full` — **the original wish**; usually the part tier one never finishes.
+- `minimal` — you can start today; smallest scope, clearest boundary, most concrete first step;
+- `mvp` — someone else can try it; covers the real happy path;
+- `full` — the original wish; usually the part tier one never finishes.
 
 Each tier requires `deliverable` / `scope_in` / `scope_out` / `covers` / `first_step` / `effort`, optionally `requires` / `tradeoffs`.
 
-**`spec_machine` is a closed field set** (extra fields are rejected):
+`spec_machine` is a closed field set (extra fields are rejected):
 
 - `features[].acceptance` must be testable — "100 results in <200ms" is acceptance; "search is fast" is not;
 - `features[].priority`: `must` / `should` / `could`;
@@ -90,9 +90,9 @@ Compares execution results against the machine spec and returns `warning` / `blo
 
 Rules:
 
-- a `must` feature that failed **or cannot be verified** (a missing acceptance record *is* unverified) → `blocking`;
+- a `must` feature that failed or cannot be verified (a missing acceptance record is unverified) → `blocking`;
 - `should` / `could` failures → `warning`;
-- once the retry budget (default 3) is spent, `next_step` switches to "downgrade or shrink scope and re-plan" — **no more brute forcing**;
+- once the retry budget (default 3) is spent, `next_step` switches to "downgrade or shrink scope and re-plan" — no more brute forcing;
 - when `blocking`, fix only the item `next_step` names; don't rewrite everything.
 
 ---
@@ -105,11 +105,11 @@ Just state the wish — the plugin takes over:
 
 DSH will:
 
-1. ask **multiple-choice questions** (where does the knowledge base live / what do I deliver today / how error-proof must this be), each with a recommendation and its cost;
-2. give a **three-column feasibility verdict**: can do / can't do (with reason category and a salvage plan) / prerequisites before starting;
-3. give **three tiers**: the minimal version you can start today, an MVP someone can test, the full wish — each with a first step;
-4. emit a **human-readable spec + a machine-readable spec**;
-5. after you build, verify against it, and on failure hand back a **concrete next step**.
+1. ask multiple-choice questions (where does the knowledge base live / what do I deliver today / how error-proof must this be), each with a recommendation and its cost;
+2. give a three-column feasibility verdict: can do / can't do (with reason category and a salvage plan) / prerequisites before starting;
+3. give three tiers: the minimal version you can start today, an MVP someone can test, the full wish — each with a first step;
+4. emit a human-readable spec + a machine-readable spec;
+5. after you build, verify against it, and on failure hand back a concrete next step.
 
 You can also invoke the skill directly: `vibe-translator`.
 
@@ -119,16 +119,16 @@ You can also invoke the skill directly: `vibe-translator`.
 
 ```bash
 # from GitHub
-dsh plugin --profile web add github:YingZheng213/YingZheng-SuperAgent-Hub#path:plugins/dsh-vibe-translator
+dsh plugin --profile web add github:YingZheng213/dsh-vibe-translator#path:plugins/dsh-vibe-translator
 
 # or from a local path
-dsh plugin --profile web add D:/path/to/YingZheng-SuperAgent-Hub/plugins/dsh-vibe-translator
+dsh plugin --profile web add D:/path/to/dsh-vibe-translator/plugins/dsh-vibe-translator
 
 # or from a Release tarball (bundled automatically when a v* tag is pushed)
-dsh plugin --profile web add https://github.com/YingZheng213/YingZheng-SuperAgent-Hub/releases/latest/download/dsh-vibe-translator-0.1.0.tgz
+dsh plugin --profile web add https://github.com/YingZheng213/dsh-vibe-translator/releases/latest/download/dsh-vibe-translator-0.1.0.tgz
 ```
 
-> Reload the profile afterwards. The bundle patch (`cordis.patch.yml`) inserts the host row into the profile roster automatically — do **not** add the same row to the profile patch by hand (duplicate ids crash the loader).
+> Reload the profile afterwards. The bundle patch (`cordis.patch.yml`) inserts the host row into the profile roster automatically — do not add the same row to the profile patch by hand (duplicate ids crash the loader).
 
 > When calling the `dsh` CLI, remember to set the `DSH_HOME` environment variable, otherwise plugins install into the default `~/.dsh` instead of the profile directory you actually use.
 
@@ -154,7 +154,7 @@ The demo prints, in order:
 
 ## Example drafts (`examples/`)
 
-Four JSON files ship with the plugin — they are documentation *and* regression-test inputs, ready to feed straight into the tools:
+Four JSON files ship with the plugin — they are documentation and regression-test inputs, ready to feed straight into the tools:
 
 | File | Purpose | Expected result |
 | --- | --- | --- |
@@ -195,7 +195,7 @@ dsh-vibe-translator/
 └── package.json
 ```
 
-**Two layers**: the skill (`SKILL.md`) carries the *methodology* — how to extract intent, how to write multiple-choice questions, how to slice downgrade tiers. The tool layer (`lib/`) carries the *mechanical constraints* — structure validation, blocking a "can't do" without a reason, rendering the human-readable spec from the machine one. Methodology can iterate; constraints are hard.
+Two layers: the skill (`SKILL.md`) carries the methodology — how to extract intent, how to write multiple-choice questions, how to slice downgrade tiers. The tool layer (`lib/`) carries the mechanical constraints — structure validation, blocking a "can't do" without a reason, rendering the human-readable spec from the machine one. Methodology can iterate; constraints are hard.
 
 ---
 

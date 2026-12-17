@@ -1,10 +1,10 @@
-# YingZheng SuperAgent Hub
+# dsh-vibe-translator
 
-<img src="./plugins/dsh-vibe-translator/assets/icon.svg" width="96" height="96" align="right" alt="YingZheng SuperAgent Hub">
+<img src="./plugins/dsh-vibe-translator/assets/icon.svg" width="96" height="96" align="right" alt="dsh-vibe-translator">
 
 A home for my DeepSeek Harness (DSH) plugins and the SuperAgent tooling around them.
 
-Everything here is a **DSH plugin** — installable with one command, zero runtime dependencies, touching only public seams (`tools`, `skills`). Each plugin lives in its own directory under `plugins/`, keeps its own `package.json` and `cordis.patch.yml`, and can be installed on its own.
+Everything here is a DSH plugin — installable with one command, zero runtime dependencies, touching only public seams (`tools`, `skills`). Each plugin lives in its own directory under `plugins/`, keeps its own `package.json` and `cordis.patch.yml`, and can be installed on its own.
 
 ---
 
@@ -22,15 +22,15 @@ Everything here is a **DSH plugin** — installable with one command, zero runti
 
 ```bash
 # from this repository, picking the plugin's subdirectory
-dsh plugin --profile web add github:YingZheng213/YingZheng-SuperAgent-Hub#path:plugins/dsh-vibe-translator
+dsh plugin --profile web add github:YingZheng213/dsh-vibe-translator#path:plugins/dsh-vibe-translator
 ```
 
-Reload the profile afterwards. The plugin's bundle patch (`cordis.patch.yml`) inserts the host row into the profile roster automatically — do **not** add the same row to the profile patch by hand (duplicate ids crash the loader).
+Reload the profile afterwards. The plugin's bundle patch (`cordis.patch.yml`) inserts the host row into the profile roster automatically — do not add the same row to the profile patch by hand (duplicate ids crash the loader).
 
 Prefer a local checkout? Point the installer at the directory instead:
 
 ```bash
-dsh plugin --profile web add D:/path/to/YingZheng-SuperAgent-Hub/plugins/dsh-vibe-translator
+dsh plugin --profile web add D:/path/to/dsh-vibe-translator/plugins/dsh-vibe-translator
 ```
 
 ---
@@ -38,7 +38,7 @@ dsh plugin --profile web add D:/path/to/YingZheng-SuperAgent-Hub/plugins/dsh-vib
 ## Repository layout
 
 ```
-YingZheng-SuperAgent-Hub/
+dsh-vibe-translator/
 ├── README.md                      # this file
 ├── README.zh.md                   # Chinese version
 ├── CHANGELOG.md                   # repo-level change log

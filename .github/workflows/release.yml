@@ -56,13 +56,13 @@ jobs:
           - 从仓库子目录安装：
 
           ```bash
-          dsh plugin --profile web add github:YingZheng213/YingZheng-SuperAgent-Hub#path:plugins/dsh-vibe-translator
+          dsh plugin --profile web add github:YingZheng213/dsh-vibe-translator#path:plugins/dsh-vibe-translator
           ```
 
           - 或从本 Release 的 tarball 安装：
 
           ```bash
-          dsh plugin --profile web add https://github.com/YingZheng213/YingZheng-SuperAgent-Hub/releases/download/${env:GITHUB_REF_NAME}/dsh-vibe-translator-${version}.tgz
+          dsh plugin --profile web add https://github.com/YingZheng213/dsh-vibe-translator/releases/download/${env:GITHUB_REF_NAME}/dsh-vibe-translator-${version}.tgz
           ```
 
           ### 验证
