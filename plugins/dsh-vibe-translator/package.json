@@ -14,6 +14,7 @@
     "demo.js",
     "lib/",
     "skills/",
+    "tests/",
     "examples/",
     "assets/",
     "cordis.patch.yml",
