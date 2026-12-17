@@ -1,10 +1,3 @@
-/**
- * dsh-vibe-translator — 契约测试。
- *
- * 覆盖五条硬约束（C1–C5）与人话版/机器版的一致性、诊断的两级判定。
- * 运行：node --test tests/
- */
-
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
@@ -19,11 +12,6 @@ import { dirname, join } from 'node:path'
 const here = dirname(fileURLToPath(import.meta.url))
 const readExample = (name) => JSON.parse(readFileSync(join(here, '..', 'examples', name), 'utf8'))
 
-/**
- * 造一份合法的草稿骨架。
- * @param {Record<string, any>} [patch] - 覆盖字段。
- * @returns {Record<string, any>} 草稿。
- */
 function goodDraft(patch = {}) {
   const base = {
     intent: { goal: '让新人 5 分钟内查到上次的故障处理过程', audience: '新入职工程师', form: 'web-app' },
@@ -158,7 +146,6 @@ test('C5：人话版完全由机器版派生，不会多承诺功能', () => {
   const human = result.result.spec_human
   assert.ok(human.includes('历史故障检索'))
   assert.ok(human.includes('10 条样本 3 秒内命中'))
-  // 人话版里的功能条目数量必须等于机器版 must+should+could 的数量
   const featureLines = human.split('\n').filter((line) => line.startsWith('- **'))
   assert.equal(featureLines.length, base.spec_machine.features.length)
 })

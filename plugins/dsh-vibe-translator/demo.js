@@ -1,21 +1,7 @@
-/**
- * dsh-vibe-translator — 独立演示。
- *
- * 不依赖 DSH 宿主，直接 `node index.js --demo` 就能看到这套翻译官在干什么：
- *   1. 拿一段模糊愿望当输入；
- *   2. 用一份「有瑕疵的草稿」演示工具是怎么拦人的（C1–C4）；
- *   3. 用一份合规草稿演示完整输出（人话版规格 + 机器版规格）；
- *   4. 演示失败兜底诊断（must 级卡住 / 重试预算耗尽 → 要求降级）。
- *
- * @module dsh-vibe-translator/demo
- */
-
 import { analyze, diagnose, renderAnalysisHuman } from './lib/core.js'
 
-/** 演示用的模糊愿望。 */
 const USER_INPUT = '我想做一个能自动帮我整理会议记录并且同步到团队知识库的工具，最好还能顺便提醒大家该看哪几条。'
 
-/** 有瑕疵的草稿：故意踩四条硬约束。 */
 const BAD_DRAFT = {
   intent: {
     goal: '自动整理会议记录并同步到团队知识库',
@@ -77,7 +63,6 @@ const BAD_DRAFT = {
   },
 }
 
-/** 合规草稿：同样的愿望，翻译成可执行规格。 */
 const GOOD_DRAFT = {
   intent: {
     goal: '让没参加会议的同事，5 分钟内查到某场会议的决定和待办归属',
@@ -191,11 +176,6 @@ const GOOD_DRAFT = {
   },
 }
 
-/**
- * 打印一段标题。
- * @param {string} title - 标题。
- * @returns {void}
- */
 function heading(title) {
   console.log('')
   console.log('='.repeat(72))
@@ -203,10 +183,6 @@ function heading(title) {
   console.log('='.repeat(72))
 }
 
-/**
- * 跑完整演示。
- * @returns {void}
- */
 export function runDemo() {
   heading('① 输入：一段模糊愿望')
   console.log(USER_INPUT)

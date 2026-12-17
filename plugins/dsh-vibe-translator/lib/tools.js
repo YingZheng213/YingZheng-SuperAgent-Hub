@@ -1,21 +1,3 @@
-/**
- * dsh-vibe-translator — DSH 工具层。
- *
- * 两个入口，对应用户给的两条硬性契约：
- *   vibe_analyze(user_input, draft) → { intent, questions, feasibility, downgrade, spec_human, spec_machine }
- *   vibe_diagnose(execution_result, spec_machine) → { level, message_human, next_step }
- *
- * 设计取舍：工具**不**替模型想，模型负责判断（意图、问题、可行性、降级）；
- * 工具负责机械约束——校验结构、拦住没写原因类别的「做不到」、拦住空口
- * 承诺、把人话版从机器版派生出来、给失败兜底一个能立刻执行的下一步。
- *
- * 参数 schema 用**标准 JSON Schema**（不是 dsh-tools 的 DSL）：注册到
- * tools.register 的裸定义直接把 parameters 交给 LLM function-calling，
- * 非标准关键字会让整个 function schema 被模型端拒绝。
- *
- * @module dsh-vibe-translator/tools
- */
-
 import { analyze, diagnose, renderAnalysisHuman, DEFAULT_MAX_ATTEMPTS } from './core.js'
 import {
   BOUNDARY_SCHEMA,
@@ -30,22 +12,10 @@ import {
   SPEC_FORMS,
 } from './schema.js'
 
-/**
- * 构造一个「宽松对象」schema：形状固定但允许额外键。
- * @param {Record<string, unknown>} properties - 声明的属性。
- * @param {string[]} required - 必填属性名。
- * @returns {Record<string, unknown>} JSON Schema 节点。
- */
 function looseObject(properties, required = []) {
-  return {
-    type: 'object',
-    additionalProperties: true,
-    properties,
-    ...(required.length > 0 ? { required } : {}),
-  }
+  return { type: 'object', additionalProperties: true, properties, ...(required.length > 0 ? { required } : {}) }
 }
 
-/** 意图对象的参数 schema。 */
 const INTENT_PARAMETERS = looseObject(
   {
     goal: { type: 'string', description: '一句话目标：要达成什么' },
@@ -55,14 +25,9 @@ const INTENT_PARAMETERS = looseObject(
   ['goal', 'audience', 'form'],
 )
 
-/** 可行性对象的参数 schema。 */
 const FEASIBILITY_PARAMETERS = looseObject(
   {
-    verdict: {
-      type: 'string',
-      enum: ['feasible', 'feasible_with_tradeoffs', 'not_feasible_as_stated'],
-      description: '总体结论',
-    },
+    verdict: { type: 'string', enum: ['feasible', 'feasible_with_tradeoffs', 'not_feasible_as_stated'], description: '总体结论' },
     can: { type: 'array', items: { type: 'string' }, description: '原样就能做的部分' },
     cannot: {
       type: 'array',
@@ -74,7 +39,6 @@ const FEASIBILITY_PARAMETERS = looseObject(
   ['verdict', 'can', 'cannot', 'needs'],
 )
 
-/** 降级对象的参数 schema。 */
 const DOWNGRADE_PARAMETERS = looseObject(
   {
     minimal: { ...DOWNGRADE_LEVEL_SCHEMA, description: '最小可跑版：今天就能动手' },
@@ -84,10 +48,6 @@ const DOWNGRADE_PARAMETERS = looseObject(
   ['minimal', 'mvp', 'full'],
 )
 
-/**
- * 组装 vibe_analyze 的参数 schema。
- * @returns {Record<string, unknown>} JSON Schema。
- */
 function analyzeParameters() {
   return {
     type: 'object',
@@ -107,10 +67,7 @@ function analyzeParameters() {
           },
           feasibility: FEASIBILITY_PARAMETERS,
           downgrade: DOWNGRADE_PARAMETERS,
-          spec_machine: {
-            ...MACHINE_SPEC_SCHEMA,
-            description: '机器规格：固定字段集，人话版由工具从这份内容派生',
-          },
+          spec_machine: { ...MACHINE_SPEC_SCHEMA, description: '机器规格：固定字段集，人话版由工具从这份内容派生' },
         },
         required: ['intent', 'questions', 'feasibility', 'downgrade', 'spec_machine'],
       },
@@ -119,10 +76,6 @@ function analyzeParameters() {
   }
 }
 
-/**
- * 组装 vibe_diagnose 的参数 schema。
- * @returns {Record<string, unknown>} JSON Schema。
- */
 function diagnoseParameters() {
   return {
     type: 'object',
@@ -135,63 +88,38 @@ function diagnoseParameters() {
           '执行结果。features/checks/results 数组里每项写 {name, status: passed|failed|unknown, note}；' +
           '另可写 errors（字符串数组）和 attempts（已尝试次数）',
       },
-      spec_machine: {
-        ...MACHINE_SPEC_SCHEMA,
-        description: '本次执行对应的机器规格（验收标准在这里）',
-      },
-      max_attempts: {
-        type: 'integer',
-        description: `重试预算；超过这个次数就要求降级而不是继续硬扛（默认 ${DEFAULT_MAX_ATTEMPTS}）`,
-      },
+      spec_machine: { ...MACHINE_SPEC_SCHEMA, description: '本次执行对应的机器规格（验收标准在这里）' },
+      max_attempts: { type: 'integer', description: `重试预算；超过这个次数就要求降级而不是继续硬扛（默认 ${DEFAULT_MAX_ATTEMPTS}）` },
     },
     required: ['execution_result', 'spec_machine'],
   }
 }
 
-/**
- * 把工具结果渲染成模型可读文本。
- * @param {Record<string, any>} value - 工具返回值。
- * @returns {Array<{ type: 'text', text: string }>} 渲染块。
- */
 function renderAnalyze(value) {
   if (value.ok === false) {
     const lines = ['❌ 翻译草稿没通过校验（按清单逐条修，别绕过去）：']
     for (const item of value.violations) lines.push(`- ${item}`)
     return [{ type: 'text', text: lines.join('\n') }]
   }
-  return [
-    { type: 'text', text: `✅ 翻译草稿通过校验。\n\n${value.summary ?? ''}` },
-  ]
+  return [{ type: 'text', text: `✅ 翻译草稿通过校验。\n\n${value.summary ?? ''}` }]
 }
 
-/**
- * 把诊断结果渲染成模型可读文本。
- * @param {Record<string, any>} value - 工具返回值。
- * @returns {Array<{ type: 'text', text: string }>} 渲染块。
- */
 function renderDiagnose(value) {
   const icon = value.level === 'blocking' ? '🛑' : value.level === 'warning' ? '⚠️' : '✅'
   const lines = [`${icon} ${value.message_human}`, '', `下一步：${value.next_step}`]
   const blocking = value.details?.blocking
   const warnings = value.details?.warnings
   if (Array.isArray(blocking) && blocking.length > 0) {
-    lines.push('')
-    lines.push('卡住的功能：')
+    lines.push('', '卡住的功能：')
     for (const item of blocking) lines.push(`- ${item.name}${item.note ? `：${item.note}` : ''}`)
   }
   if (Array.isArray(warnings) && warnings.length > 0) {
-    lines.push('')
-    lines.push('没达标但没卡住的功能：')
+    lines.push('', '没达标但没卡住的功能：')
     for (const item of warnings) lines.push(`- ${item.name}${item.note ? `：${item.note}` : ''}`)
   }
   return [{ type: 'text', text: lines.join('\n') }]
 }
 
-/**
- * 构造 vibe_analyze 工具定义。
- * @param {{ name?: string }} [options] - 可选：覆盖工具名。
- * @returns {object} ToolDefinition 形状的对象。
- */
 export function vibeAnalyzeTool(options = {}) {
   return {
     name: options.name ?? 'vibe_analyze',
@@ -258,11 +186,6 @@ export function vibeAnalyzeTool(options = {}) {
   }
 }
 
-/**
- * 构造 vibe_diagnose 工具定义。
- * @param {{ name?: string }} [options] - 可选：覆盖工具名。
- * @returns {object} ToolDefinition 形状的对象。
- */
 export function vibeDiagnoseTool(options = {}) {
   return {
     name: options.name ?? 'vibe_diagnose',
@@ -301,9 +224,7 @@ export function vibeDiagnoseTool(options = {}) {
         }
       }
       const options = {}
-      if (typeof args.max_attempts === 'number' && Number.isFinite(args.max_attempts)) {
-        options.maxAttempts = args.max_attempts
-      }
+      if (typeof args.max_attempts === 'number' && Number.isFinite(args.max_attempts)) options.maxAttempts = args.max_attempts
       const result = diagnose(args.execution_result, specMachine, options)
       return {
         ok: result.ok,
@@ -317,17 +238,12 @@ export function vibeDiagnoseTool(options = {}) {
   }
 }
 
-/** 供测试与文档引用：可用的优先级枚举。 */
 export const SUPPORTED_PRIORITIES = PRIORITIES
 
-/** 供测试与文档引用：可用的形态枚举。 */
 export const SUPPORTED_FORMS = SPEC_FORMS
 
-/** 供测试与文档引用：可用的功能项 schema。 */
 export const FEATURE = FEATURE_SCHEMA
 
-/** 供测试与文档引用：可用的边界项 schema。 */
 export const BOUNDARY = BOUNDARY_SCHEMA
 
-/** 供测试与文档引用：可用的选项 schema。 */
 export const OPTION = OPTION_SCHEMA
